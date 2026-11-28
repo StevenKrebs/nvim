@@ -20,7 +20,7 @@ vim.pack.add({
 	-- Foundation
 	"https://github.com/echasnovski/mini.nvim",
 	"https://github.com/folke/snacks.nvim",
-	{ src = "https://github.com/okram78/vahti.nvim", version = vim.version.range("0.1") },
+	"https://github.com/okram78/vahti.nvim",
 
 	-- UI (`plugins.ui`)
 	"https://github.com/lewis6991/gitsigns.nvim",
