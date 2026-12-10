@@ -152,6 +152,10 @@ end
 
 local ok_ui2, ui2 = pcall(require, "vim._core.ui2")
 if ok_ui2 then
+	local nvim_013 = vim.fn.has("nvim-0.13") == 1
+	if nvim_013 then
+		vim.opt.messagesopt:append({ "maxheight:50", "pager:<CR>", "timeout:5000" })
+	end
 	ui2.enable({
 		enable = true,
 		msg = {
@@ -183,9 +187,9 @@ if ok_ui2 then
 				wmsg = "msg",
 				typed_cmd = "cmd",
 			},
-			cmd = { height = 0.5 },
 			dialog = { height = 0.5 },
-			msg = { height = 0.3, timeout = 5000 },
+			cmd = not nvim_013 and { height = 0.5 } or nil,
+			msg = { height = 0.3, timeout = not nvim_013 and 5000 or nil },
 			pager = { height = 0.5 },
 		},
 	})

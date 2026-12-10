@@ -67,7 +67,8 @@ vim.api.nvim_create_autocmd("SafeState", {
 		end
 
 		pending_restart_after_last_buffer_delete = false
-		vim.cmd("restart")
+		-- Closing the last file should start fresh even when :restart restores sessions.
+		vim.cmd(vim.fn.has("nvim-0.13") == 1 and "restart!" or "restart")
 	end,
 })
 

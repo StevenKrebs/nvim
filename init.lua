@@ -1,5 +1,15 @@
 vim.loader.enable()
 
+-- shortcut: Bufferline and Plenary still call if_nil, remove this when both migrate.
+vim.F.if_nil = vim.nonnil or vim.F.if_nil
+
+vim.filetype.add({
+	extension = {
+		gotmpl = "gotmpl",
+		mdx = "markdown.mdx",
+	},
+})
+
 -- Must be set before any keymaps or plugins load
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
