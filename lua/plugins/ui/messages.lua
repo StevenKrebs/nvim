@@ -193,6 +193,24 @@ if ok_ui2 then
 			pager = { height = 0.5 },
 		},
 	})
+
+	if ui2.msg then
+		local show_message = ui2.msg.msg_show
+		ui2.msg.msg_show = function(kind, content, ...)
+			-- shortcut: ui2 has no custom message targets; use one when supported.
+			if kind == "progress" then
+				local text = table.concat(vim.tbl_map(function(chunk)
+					return chunk[2]
+				end, content))
+				local download = text:match("^vim%.pack:%s*(%d+%%%s+Downloading updates .+)$")
+				if download then
+					vim.notify(download, vim.log.levels.INFO, { id = "vim.pack.downloads", title = "vim.pack" })
+					return
+				end
+			end
+			return show_message(kind, content, ...)
+		end
+	end
 end
 
 -- Save notifications and commandline UI
