@@ -26,7 +26,11 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 })
 
 vim.api.nvim_create_autocmd("TermOpen", {
-	callback = function()
+	callback = function(args)
+		-- Keep Sidekick sessions out of Neovim's terminal command replay.
+		if vim.bo[args.buf].filetype == "sidekick_terminal" then
+			vim.api.nvim_buf_set_name(args.buf, "")
+		end
 		vim.wo.number = false
 		vim.wo.relativenumber = false
 		vim.cmd("startinsert")
@@ -65,8 +69,13 @@ vim.api.nvim_create_autocmd("SafeState", {
 		if helpers.has_real_file_buffers() or not helpers.is_synthetic_empty_buffer(current_buf) then
 			return
 		end
-
 		pending_restart_after_last_buffer_delete = false
+		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+			if vim.bo[buf].filetype == "sidekick_terminal" and vim.fn.jobwait({ vim.bo[buf].channel }, 0)[1] == -1 then
+				return
+			end
+		end
+
 		-- Closing the last file should start fresh even when :restart restores sessions.
 		vim.cmd(vim.fn.has("nvim-0.13") == 1 and "restart!" or "restart")
 	end,

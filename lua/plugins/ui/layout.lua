@@ -213,3 +213,58 @@ map("n", "<C-w>q", smart_window_quit, { desc = "Quit window" })
 map("n", "<leader>z", function()
 	vim.cmd("10split | terminal")
 end, { desc = "Open terminal in bottom split" })
+
+local dashboard_agent
+
+require("sidekick").setup({
+	nes = { enabled = false },
+	cli = {
+		win = {
+			split = { width = 0.42 },
+			float = { width = 1, height = 1, row = 0, col = 0, border = "none", title = "" },
+			keys = { escape = { "<Esc>", "<Esc>" } },
+			config = function(terminal)
+				local open_win = terminal.open_win
+				-- Sidekick reuses the terminal, so choose the layout each time its window opens.
+				function terminal:open_win()
+					if not self:is_focused() then
+						local from_dashboard = self == dashboard_agent or vim.bo.filetype == "snacks_dashboard"
+						local layout = from_dashboard and "float" or "right"
+						if self.opts.layout ~= layout then
+							self:hide()
+							self.opts.layout = layout
+						end
+					end
+					return open_win(self)
+				end
+			end,
+		},
+	},
+})
+
+vim.api.nvim_create_user_command("DashboardAgent", function()
+	require("sidekick.cli").select({
+		auto = true,
+		filter = { installed = true },
+		cb = function(state)
+			if not state then
+				return
+			end
+			local terminal = require("sidekick.cli.state").attach(state).terminal
+			if terminal then
+				dashboard_agent = terminal
+				local ok, err = pcall(terminal.focus, terminal)
+				dashboard_agent = nil
+				if not ok then
+					error(err)
+				end
+			end
+		end,
+	})
+end, { desc = "Open an agent in a full-window float" })
+
+map("n", "<leader>aa", "<cmd>Sidekick cli select filter={installed=true}<cr>", { desc = "Select coding agent" })
+map("n", "<leader>af", '<cmd>Sidekick cli send msg="{file}"<cr>', { desc = "Send file to coding agent" })
+map("x", "<leader>av", function()
+	require("sidekick.cli").send({ msg = "{selection}" })
+end, { desc = "Send selection to coding agent" })

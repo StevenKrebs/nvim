@@ -18,7 +18,7 @@ This repo is the outcome of my efforts. A single init.lua that manages everythin
 I personally use [ghostty](https://ghostty.org) as my terminal emulator of choice, combined with
 [zsh](https://www.zsh.org/), [starship](https://starship.rs/) and [herdr](https://herdr.dev/) for a modern shell experience. These are not required to use the nvim config, but they do complement it nicely. When Neovim runs inside Herdr, `herdr-navigator.nvim` makes Ctrl+h/j/k/l move across Neovim splits and hand off to neighboring Herdr panes at split edges.
 
-External coding assistants are optional and kept outside the editor plugin graph. I use them in terminal splits instead of Neovim-specific integrations.
+Sidekick runs interactive coding agents in a Neovim split. Install the agent CLIs you use, such as `codex` and `claude`, on PATH.
 
 ### LSP
 
@@ -128,6 +128,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 | `todo-comments.nvim`          | TODO/FIXME highlighting and navigation                                      |
 | `trouble.nvim`                | Diagnostics, quickfix, and location list UI                                 |
 | `vahti.nvim`                  | Background update checks for `vim.pack` plugins                             |
+| `sidekick.nvim`               | Coding agent terminals and editor context                                  |
 | `nvim.undotree`               | Built-in optional undo history viewer                                       |
 | `nvim.difftool`               | Built-in optional diff helper                                               |
 
@@ -171,6 +172,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 | `<leader>gB` / `<leader>gY` | Browse (open / copy URL) |
 | `<leader>gc` / `<leader>gd` | Fugitive commit / diff   |
 | `<leader>gD`                | Git diff split           |
+| `<leader>gs`                | Review changed files     |
 | `<leader>gt`                | Diff tool                |
 | `<leader>gw`                | Git write (stage)        |
 
@@ -194,6 +196,16 @@ Git hunk shortcuts:
 | Key         | Action                     |
 | ----------- | -------------------------- |
 | `<leader>z` | Open bottom terminal split |
+
+### Coding agents
+
+On the dashboard, press `a` under Sessions to open an agent in a full-window float. If more than one choice is available, Sidekick opens its picker.
+
+From an editor buffer, press `Space a a` to open an agent in a right-hand split. You can reopen the same session from either place. Use `Space a f` to send the current file and `Space a v` in Visual mode to send a selection. In the agent terminal, press `Ctrl-q` to enter Normal mode, then `q` to hide the window and keep the session running.
+
+To open an agent directly, run `:Sidekick cli show name=codex` or `:Sidekick cli show name=claude`. New agents start in Neovim's current working directory. Editor session restore opens the saved files and layout. Use Sidekick to open or resume the coding agent.
+
+Use `Space g s` to preview changes and jump to a file. Use `]h` and `[h` to move between hunks, `Space g h p` to preview a hunk inline, and `Space g D` to open a side-by-side diff. Save editor changes before asking an agent to work on the same file so it reads the contents you intend.
 
 ### UI
 
@@ -227,6 +239,7 @@ Vahti checks plugin remotes five seconds after every startup. It never updates p
 | `n` | New file              |
 | `f` | Find file             |
 | `g` | Find text             |
+| `a` | Open Agent            |
 | `r` | Restore session       |
 | `l` | Last session          |
 | `s` | Select session        |

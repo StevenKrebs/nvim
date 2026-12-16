@@ -25,6 +25,12 @@ require("snacks").setup({
 			{
 				title = "Sessions",
 				padding = 1,
+				{
+					icon = " ",
+					key = "a",
+					desc = "Open Agent",
+					action = ":DashboardAgent",
+				},
 				{ icon = " ", key = "r", desc = "Restore Session", action = ":lua require('persistence').load()" },
 				{
 					icon = " ",
@@ -79,6 +85,17 @@ require("snacks").setup({
 	picker = {
 		enabled = true,
 		sources = {
+			select = {
+				kinds = {
+					sidekick_cli = {
+						matcher = { sort_empty = true },
+						sort = { fields = { "score:desc", "agent_priority", "idx" } },
+						transform = function(item)
+							item.agent_priority = item.item.tool.name == "codex" and 0 or 1
+						end,
+					},
+				},
+			},
 			explorer = {
 				hidden = true,
 				ignored = true,

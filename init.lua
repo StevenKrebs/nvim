@@ -30,6 +30,7 @@ vim.pack.add({
 	-- Foundation
 	"https://github.com/echasnovski/mini.nvim",
 	"https://github.com/folke/snacks.nvim",
+	"https://github.com/folke/sidekick.nvim",
 	"https://github.com/okram78/vahti.nvim",
 
 	-- UI (`plugins.ui`)
