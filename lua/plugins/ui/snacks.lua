@@ -91,7 +91,7 @@ require("snacks").setup({
 						matcher = { sort_empty = true },
 						sort = { fields = { "score:desc", "agent_priority", "idx" } },
 						transform = function(item)
-							item.agent_priority = item.item.tool.name == "codex" and 0 or 1
+							item.agent_priority = item.item.tool.name == "opencode" and 0 or 1
 						end,
 					},
 				},

@@ -13,15 +13,12 @@ vim.api.nvim_create_autocmd("VimEnter", {
 	end,
 })
 
-vim.api.nvim_create_autocmd("InsertEnter", {
-	callback = function()
-		vim.opt.relativenumber = false
-	end,
-})
-
-vim.api.nvim_create_autocmd("InsertLeave", {
-	callback = function()
-		vim.opt.relativenumber = true
+vim.api.nvim_create_autocmd({ "InsertEnter", "InsertLeave" }, {
+	callback = function(args)
+		-- Closing a picker can fire InsertLeave in the window it returns to.
+		if vim.bo[args.buf].buftype == "" then
+			vim.wo[0][0].relativenumber = args.event == "InsertLeave"
+		end
 	end,
 })
 
@@ -31,16 +28,9 @@ vim.api.nvim_create_autocmd("TermOpen", {
 		if vim.bo[args.buf].filetype == "sidekick_terminal" then
 			vim.api.nvim_buf_set_name(args.buf, "")
 		end
-		vim.wo.number = false
-		vim.wo.relativenumber = false
+		vim.wo[0][0].number = false
+		vim.wo[0][0].relativenumber = false
 		vim.cmd("startinsert")
-	end,
-})
-
-vim.api.nvim_create_autocmd("TermClose", {
-	callback = function()
-		vim.wo.number = true
-		vim.wo.relativenumber = true
 	end,
 })
 

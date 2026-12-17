@@ -203,7 +203,7 @@ On the dashboard, press `a` under Sessions to open an agent in a full-window flo
 
 From an editor buffer, press `Space a a` to open an agent in a right-hand split. You can reopen the same session from either place. Use `Space a f` to send the current file and `Space a v` in Visual mode to send a selection. In the agent terminal, press `Ctrl-q` to enter Normal mode, then `q` to hide the window and keep the session running.
 
-To open an agent directly, run `:Sidekick cli show name=codex` or `:Sidekick cli show name=claude`. New agents start in Neovim's current working directory. Editor session restore opens the saved files and layout. Use Sidekick to open or resume the coding agent.
+OpenCode appears first in the agent picker. To open it directly, run `:Sidekick cli show name=opencode`. New agents start in Neovim's current working directory. Editor session restore opens the saved files and layout. Use Sidekick to open or resume the coding agent.
 
 Use `Space g s` to preview changes and jump to a file. Use `]h` and `[h` to move between hunks, `Space g h p` to preview a hunk inline, and `Space g D` to open a side-by-side diff. Save editor changes before asking an agent to work on the same file so it reads the contents you intend.
 
