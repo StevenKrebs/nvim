@@ -1,7 +1,7 @@
 # A modern and simplistic neovim config
 
 With the release of nvim v.0.12 I decided to explore what it means to run a custom nvim config instead of my usual reliance on community distributions.
-This repo is the outcome of my efforts. A single init.lua that manages everything, heavily inspired by [LazyVim](https://www.lazyvim.org/).
+This config is inspired by [LazyVim](https://www.lazyvim.org/). `init.lua` declares the plugins and loads the editor settings from `lua/`.
 
 ## Requirements
 
@@ -9,7 +9,8 @@ This repo is the outcome of my efforts. A single init.lua that manages everythin
 | ----------------------------------------------------------------------------- | --------------------------------------- |
 | [Neovim](https://neovim.io/) ≥ 0.12                                           | Uses `vim.pack`, native LSP APIs        |
 | [ripgrep](https://github.com/BurntSushi/ripgrep)                              | File/text search (Snacks picker)        |
-| [tree-sitter-cli](https://github.com/tree-sitter/tree-sitter/tree/master/cli) | Compile treesitter parsers (`TSUpdate`) |
+| [tree-sitter-cli](https://github.com/tree-sitter/tree-sitter/tree/master/cli) ≥ 0.26.1 | Compile Tree-sitter parsers |
+| A C compiler, `curl`, and `tar`                                               | Download and build Tree-sitter parsers  |
 | [lazygit](https://github.com/jesseduffield/lazygit)                           | Git TUI integration                     |
 | A [Nerd Font](https://www.nerdfonts.com/)                                     | Icons via mini.icons                    |
 
@@ -61,8 +62,13 @@ Debug adapters are only needed for the languages you want to debug:
 | Language | Adapter                        |
 | -------- | ------------------------------ |
 | JS / TS  | `js-debug` (`vscode-js-debug`) |
+| Python   | `debugpy` (or `uv` on PATH)    |
 
 ## Installation
+
+**Dotfiles users:** Follow the main dotfiles enrollment guide. Stow links this config into `~/.config/nvim`; skip the standalone clone.
+
+**Standalone install:** With the prerequisites above available on PATH, run:
 
 ```bash
 git clone https://github.com/StevenKrebs/nvim ~/.config/nvim
@@ -75,13 +81,13 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 
 - **Built-in plugin manager** — `vim.pack` with a lockfile (`nvim-pack-lock.json`) for reproducible installs
 - **Plugin update watcher** — vahti.nvim checks for available updates on every startup without applying them automatically
-- **Native LSP** — Neovim 0.12 APIs, no nvim-lspconfig; per-server configs in `lsp/`, 21 language servers, inlay hints, breadcrumb navigation
+- **Native LSP** — Neovim's built-in LSP APIs with per-server configs in `lsp/`, inlay hints, and breadcrumbs
 - **blink.cmp** — ghost text completion with Tab cycling, doc popups, muted Kanagawa theme
 - **Terminal-first workflow** — external tools stay in terminal splits instead of editor-specific plugins
 - **Auto-format on save** — via conform.nvim, per filetype
-- **Treesitter** — syntax highlighting and text objects for 23 languages
+- **Tree-sitter** — syntax highlighting and text objects for the configured languages
 - **Git** — gitsigns, fugitive, lazygit, and Snacks git pickers
-- **DAP** — JS/TS debugging with sourcemap support via nvim-dap + vscode-js-debug (`<leader>d`)
+- **DAP** — JS/TS debugging with source maps and Python debugging (`<leader>d`)
 - **Tests** — neotest with adapters for Python, Rust, Jest, and Vitest (`<leader>t`)
 - **Session persistence** — auto-save/restore via persistence.nvim
 - **Enhanced UI** — native Neovim `ui2` cmdline/messages with custom message history helpers; Snacks dashboard with hidden statusline; Variable column guide
@@ -289,7 +295,7 @@ Dashboard session actions use the default `persistence.nvim` behavior:
 
 ### Debug (`<leader>d`)
 
-Requires `js-debug` (`vscode-js-debug`) on PATH. Sourcemaps are enabled — stack frames show `.ts` source paths, not compiled `.js`. The UI opens and closes automatically with the session.
+JS/TS debugging uses `js-debug` (`vscode-js-debug`) on PATH, with source maps enabled for TypeScript. Python uses `debugpy` from the project or system Python, and falls back to `uv` when available. The UI opens and closes automatically with the session.
 
 | Key          | Action                 |
 | ------------ | ---------------------- |
@@ -309,6 +315,8 @@ Requires `js-debug` (`vscode-js-debug`) on PATH. Sourcemaps are enabled — stac
 | `<F11>`      | Step into              |
 
 **Adapter configs (JS/TS):** Launch file (Node), Attach (Node), Launch Chrome (`http://localhost:3000`).
+
+**Adapter config (Python):** Launch file (Python).
 
 ### Test (`<leader>t`)
 
@@ -363,6 +371,6 @@ Neotest is configured for Python, Rust, Jest, and Vitest. Rust runs use `cargo-n
 
 ## Customization
 
-LSP server settings live in `lsp/` as individual files (e.g. `lsp/basedpyright.lua`, `lsp/markdown_oxide.lua`). Each file returns a table with `cmd`, `filetypes`, `root_markers`, and optionally `settings` or `capabilities`. Add a new file and add the server name to `vim.lsp.enable({...})` in `init.lua`.
+LSP server settings live in `lsp/` as individual files (e.g. `lsp/basedpyright.lua`, `lsp/markdown_oxide.lua`). Each file returns a table with `cmd`, `filetypes`, `root_markers`, and optionally `settings` or `capabilities`. Add a new file and add the server name to `vim.lsp.enable({...})` in [`lua/plugins/lsp.lua`](lua/plugins/lsp.lua).
 
-Formatter and linter mappings are in the `conform.nvim` and `nvim-lint` setup blocks in `init.lua`.
+That module also holds the `conform.nvim` formatter settings, `nvim-lint` mappings, and the Tree-sitter parser list.
