@@ -47,7 +47,6 @@ vim.pack.add({
 	"https://github.com/folke/todo-comments.nvim",
 	"https://github.com/folke/trouble.nvim",
 	"https://github.com/tpope/vim-fugitive",
-	"https://github.com/willfish/herdr-navigator.nvim",
 
 	-- LSP / completion / syntax (`plugins.lsp`)
 	{ src = "https://github.com/Saghen/blink.lib", version = "main" },
@@ -150,18 +149,10 @@ function helpers.is_synthetic_empty_buffer(buf)
 		and vim.bo[buf].filetype == ""
 end
 
--- Build the Ghostty window title from the active buffer directory or cwd.
-function helpers.ghostty_title()
-	local bufname = vim.api.nvim_buf_get_name(0)
-	local dir = bufname ~= "" and vim.fn.fnamemodify(bufname, ":h:t") or vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
-	return dir .. " - nvim"
-end
-
 package.loaded["config.helpers"] = helpers
 
 require("config.options")
 require("config.keymaps")
-require("herdr-navigator").setup()
 require("config.autocmds")
 -- make sure to load plugins.ui first!
 require("plugins.ui")

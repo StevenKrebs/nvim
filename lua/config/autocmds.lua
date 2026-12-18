@@ -71,28 +71,6 @@ vim.api.nvim_create_autocmd("SafeState", {
 	end,
 })
 
--- Terminal integration
--- Keep the Ghostty title in sync with the active buffer or cwd.
-
-if vim.fn.getenv("TERM_PROGRAM") == "ghostty" then
-	local function set_title(title)
-		io.write("\027]0;" .. title .. "\007")
-		io.flush()
-	end
-
-	vim.api.nvim_create_autocmd({ "VimEnter", "BufEnter", "DirChanged" }, {
-		callback = function()
-			set_title(helpers.ghostty_title())
-		end,
-	})
-
-	vim.api.nvim_create_autocmd("VimLeave", {
-		callback = function()
-			set_title(vim.fn.fnamemodify(vim.fn.getcwd(), ":t"))
-		end,
-	})
-end
-
 -- User commands
 
 vim.api.nvim_create_user_command("PackUpdate", function()
