@@ -47,9 +47,9 @@ LSP servers must be installed manually (e.g. via Nix). Formatters and linters ar
 | Zig               | `zig fmt`      | —            | `zls`                                                                    |
 | Dockerfile        | —              | —            | `dockerfile-language-server`                                             |
 
-Shell LSP is installed from the upstream
-[`stubbedev/shell-lsp`](https://github.com/stubbedev/shell-lsp) flake's `main`
-branch. `flake.lock` pins the installed commit; `nixupdate` advances it.
+Shell LSP is installed from a tagged release of
+[`stubbedev/shell-lsp`](https://github.com/stubbedev/shell-lsp). `nixupdate` and
+`nixupgrade` advance the pin to the latest published release.
 It attaches only to shell buffers; existing Nix and Dockerfile servers stay in use.
 `shfmt` remains the formatter for `sh` buffers; other shell buffers use LSP
 formatting through Conform's fallback. Shell LSP also provides diagnostics, which
