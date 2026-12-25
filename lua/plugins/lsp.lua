@@ -96,6 +96,9 @@ require("blink.cmp").setup({
 vim.api.nvim_create_autocmd("ColorScheme", {
 	pattern = "*",
 	callback = function()
+		if vim.g.colors_name == "chatgpt-graphite" then
+			return
+		end
 		vim.api.nvim_set_hl(0, "BlinkCmpMenu", { bg = "#1F1F28" })
 		vim.api.nvim_set_hl(0, "BlinkCmpMenuBorder", { bg = "#1F1F28", fg = "#363646" })
 		vim.api.nvim_set_hl(0, "BlinkCmpMenuSelection", { bg = "#2A2A37" })

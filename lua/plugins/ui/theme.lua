@@ -32,11 +32,17 @@ require("kanagawa").setup({
 	end,
 })
 
-vim.cmd.colorscheme("kanagawa-wave")
+vim.cmd.colorscheme("chatgpt-graphite")
 
 vim.api.nvim_create_autocmd("VimEnter", {
 	once = true,
 	callback = function()
+		-- KanagawaCompile also reapplies Kanagawa, so only refresh its cache here.
+		if vim.g.colors_name ~= "kanagawa" then
+			require("kanagawa").compile()
+			return
+		end
+
 		local notify = vim.notify
 		---@diagnostic disable-next-line: duplicate-set-field
 		vim.notify = function(msg, ...)
