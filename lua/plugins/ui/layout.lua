@@ -108,9 +108,26 @@ local icons = {
 	git = { added = "+", modified = "~", removed = "-" },
 }
 
+local status_theme = "auto"
+if vim.g.colors_name == "rex-native" then
+	-- Lualine accepts numeric terminal colors when termguicolors is off.
+	local function mode(accent)
+		return { a = { fg = accent, gui = "bold,reverse" }, b = { fg = accent }, c = {} }
+	end
+
+	status_theme = {
+		normal = mode(4),
+		insert = mode(2),
+		visual = mode(5),
+		replace = mode(1),
+		command = mode(3),
+		inactive = { a = {}, b = {}, c = {} },
+	}
+end
+
 require("lualine").setup({
 	options = {
-		theme = "auto",
+		theme = status_theme,
 		globalstatus = true,
 	},
 	sections = {

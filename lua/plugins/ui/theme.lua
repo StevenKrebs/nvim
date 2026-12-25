@@ -32,7 +32,13 @@ require("kanagawa").setup({
 	end,
 })
 
-vim.cmd.colorscheme("chatgpt-graphite")
+-- An indexed palette follows Rex, without affecting GUI or other terminal clients.
+local in_rex = (vim.env.REX_BLOCK or "") ~= "" or vim.env.TERM == "xterm-rex"
+local in_tui = vim.iter(vim.api.nvim_list_uis()):any(function(ui)
+	local client = vim.api.nvim_get_chan_info(ui.chan).client
+	return client and client.name == "nvim-tui"
+end)
+vim.cmd.colorscheme(in_rex and in_tui and "rex-native" or "chatgpt-graphite")
 
 vim.api.nvim_create_autocmd("VimEnter", {
 	once = true,
