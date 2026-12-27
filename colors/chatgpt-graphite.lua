@@ -112,9 +112,6 @@ local highlights = {
 	BlinkCmpDoc = { link = "NormalFloat" },
 	BlinkCmpDocBorder = { link = "FloatBorder" },
 	BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
-	SnacksPickerPreviewBorder = { link = "FloatBorder" },
-	SnacksPickerPreviewTitle = { link = "FloatTitle" },
-	SnacksPickerListCursorLine = { link = "Visual" },
 }
 
 for severity, color in pairs({ Error = rose, Warn = sand, Info = blue, Hint = cyan, Ok = sage }) do

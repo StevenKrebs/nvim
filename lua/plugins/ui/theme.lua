@@ -21,8 +21,6 @@ require("kanagawa").setup({
 			NormalFloat = { bg = "none" },
 			FloatBorder = { bg = "none" },
 			FloatTitle = { bg = "none" },
-			SnacksPickerPreviewBorder = { fg = theme.ui.special, bg = "none" },
-			SnacksPickerPreviewTitle = { fg = theme.ui.special, bg = "none", bold = true },
 			NormalDark = { fg = theme.ui.fg_dim, bg = theme.ui.bg_m3 },
 			DiagnosticVirtualTextHint = diag_color(theme.diag.hint),
 			DiagnosticVirtualTextInfo = diag_color(theme.diag.info),
@@ -32,7 +30,7 @@ require("kanagawa").setup({
 	end,
 })
 
--- An indexed palette follows Rex, without affecting GUI or other terminal clients.
+-- Follow Rex's terminal palette when Neovim runs inside it.
 local in_rex = (vim.env.REX_BLOCK or "") ~= "" or vim.env.TERM == "xterm-rex"
 local in_tui = vim.iter(vim.api.nvim_list_uis()):any(function(ui)
 	local client = vim.api.nvim_get_chan_info(ui.chan).client
