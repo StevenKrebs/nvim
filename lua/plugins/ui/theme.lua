@@ -4,8 +4,23 @@ require("kanagawa").setup({
 		theme = {
 			all = { ui = { bg_gutter = "none" } },
 			wave = {
-				ui = { bg = "#1e1e1e" },
+				ui = {
+					bg = "#1e1e1e",
+					bg_p1 = "#2a2a2a",
+					bg_p2 = "#363636",
+					nontext = "#545454",
+					whitespace = "#545454",
+					float = { fg_border = "#545454" },
+				},
 				syn = { string = "#76946a" },
+				-- Kanagawa replaces the terminal palette as a list.
+				term = {
+					"#16161d", "#c34043", "#76946a", "#c0a36e",
+					"#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
+					"#727169", "#e46876", "#76946a", "#e6c384",
+					"#7fb4ca", "#b8b4d0", "#7aa89f", "#dcd7ba",
+					"#ffa066", "#ff5d62",
+				},
 			},
 		},
 	},
