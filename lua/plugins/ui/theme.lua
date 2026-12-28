@@ -1,9 +1,13 @@
 -- Theme and statusline colors
 require("kanagawa").setup({
-	transparent = true,
-	compile = true,
 	colors = {
-		theme = { all = { ui = { bg_gutter = "none" } } },
+		theme = {
+			all = { ui = { bg_gutter = "none" } },
+			wave = {
+				ui = { bg = "#1e1e1e" },
+				syn = { string = "#76946a" },
+			},
+		},
 	},
 	overrides = function(colors)
 		local theme = colors.theme
@@ -30,31 +34,10 @@ require("kanagawa").setup({
 	end,
 })
 
--- Follow Rex's terminal palette when Neovim runs inside it.
+-- Use Wave on Rex's graphite background.
 local in_rex = (vim.env.REX_BLOCK or "") ~= "" or vim.env.TERM == "xterm-rex"
 local in_tui = vim.iter(vim.api.nvim_list_uis()):any(function(ui)
 	local client = vim.api.nvim_get_chan_info(ui.chan).client
 	return client and client.name == "nvim-tui"
 end)
-vim.cmd.colorscheme(in_rex and in_tui and "rex-native" or "chatgpt-graphite")
-
-vim.api.nvim_create_autocmd("VimEnter", {
-	once = true,
-	callback = function()
-		-- KanagawaCompile also reapplies Kanagawa, so only refresh its cache here.
-		if vim.g.colors_name ~= "kanagawa" then
-			require("kanagawa").compile()
-			return
-		end
-
-		local notify = vim.notify
-		---@diagnostic disable-next-line: duplicate-set-field
-		vim.notify = function(msg, ...)
-			if msg ~= "Kanagawa: compiled successfully!" then
-				notify(msg, ...)
-			end
-		end
-		vim.cmd("KanagawaCompile")
-		vim.notify = notify
-	end,
-})
+vim.cmd.colorscheme(in_rex and in_tui and "kanagawa-wave" or "chatgpt-graphite")

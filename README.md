@@ -91,7 +91,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 - **Tests** — neotest with adapters for Python, Rust, Jest, and Vitest (`<leader>t`)
 - **Session persistence** — auto-save/restore via persistence.nvim
 - **Enhanced UI** — native Neovim `ui2` cmdline/messages with custom message history helpers; Snacks dashboard with hidden statusline; Variable column guide
-- **Kanagawa colorscheme** — wave variant with transparent background
+- **Colorscheme** — Kanagawa Wave on a graphite background in Rex; ChatGPT Graphite elsewhere
 - **which-key** — press `<leader>?` in any buffer to browse available keymaps
 
 ## Plugins
