@@ -9,7 +9,12 @@ local function find_float()
 
 	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
 		local config = vim.api.nvim_win_get_config(win)
-		if config.relative ~= "" then
+		if
+			config.relative ~= ""
+			and config.focusable
+			and not config.hide
+			and vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= "snacks_notif"
+		then
 			table.insert(floats, {
 				win = win,
 				current = win == current and 1 or 0,

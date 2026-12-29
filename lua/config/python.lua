@@ -23,8 +23,6 @@ function M.candidates(path)
 		add(vim.fs.joinpath(virtual_env, "bin", "python"))
 	end
 
-	add(vim.fs.joinpath(cwd, ".venv", "bin", "python"))
-	add(vim.fs.joinpath(cwd, "venv", "bin", "python"))
 	add(vim.fn.exepath("python3"))
 	add(vim.fn.exepath("python"))
 	return candidates

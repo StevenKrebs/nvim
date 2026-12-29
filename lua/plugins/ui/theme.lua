@@ -1,25 +1,47 @@
 -- Theme and statusline colors
+-- Follow Stow's link so the palette works before the next activation.
+local theme_file = debug.getinfo(1, "S").source:sub(2)
+local theme_dir = vim.fs.dirname(vim.uv.fs_realpath(theme_file) or theme_file)
+local graphite_path = vim.fs.joinpath(theme_dir, "../../../graphite.json")
+local graphite = vim.json.decode(table.concat(vim.fn.readfile(graphite_path), "\n"))
+local ansi = graphite.ansi
+
 require("kanagawa").setup({
 	colors = {
 		theme = {
 			all = { ui = { bg_gutter = "none" } },
 			wave = {
 				ui = {
-					bg = "#1e1e1e",
-					bg_p1 = "#2a2a2a",
-					bg_p2 = "#363636",
-					nontext = "#545454",
-					whitespace = "#545454",
-					float = { fg_border = "#545454" },
+					bg = graphite.background,
+					fg = graphite.foreground,
+					bg_p1 = graphite.panel,
+					bg_p2 = graphite.raised,
+					bg_visual = graphite.selection,
+					nontext = graphite.border,
+					whitespace = graphite.border,
+					float = { fg_border = graphite.border },
 				},
-				syn = { string = "#76946a" },
+				syn = { string = ansi.green },
 				-- Kanagawa replaces the terminal palette as a list.
 				term = {
-					"#16161d", "#c34043", "#76946a", "#c0a36e",
-					"#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
-					"#727169", "#e46876", "#76946a", "#e6c384",
-					"#7fb4ca", "#b8b4d0", "#7aa89f", "#dcd7ba",
-					"#ffa066", "#ff5d62",
+					ansi.black,
+					ansi.red,
+					ansi.green,
+					ansi.yellow,
+					ansi.blue,
+					ansi.magenta,
+					ansi.cyan,
+					ansi.white,
+					ansi.brightBlack,
+					ansi.brightRed,
+					ansi.brightGreen,
+					ansi.brightYellow,
+					ansi.brightBlue,
+					ansi.brightMagenta,
+					ansi.brightCyan,
+					ansi.brightWhite,
+					"#ffa066",
+					"#ff5d62",
 				},
 			},
 		},

@@ -4,6 +4,28 @@ local function project_picker_cwd(opts)
 	opts.cwd = opts.cwd or Snacks.git.get_root() or Snacks.git.get_root(vim.fn.getcwd())
 end
 
+-- shortcut: retry with the buffer's real path until Snacks handles symlinked paths.
+vim.filetype.add({
+	pattern = {
+		[".+"] = {
+			function(path, buf)
+				if not buf or vim.bo[buf].filetype == "bigfile" then
+					return
+				end
+				local real_path = vim.fs.normalize(vim.api.nvim_buf_get_name(buf))
+				if
+					path ~= real_path
+					and vim.uv.fs_realpath(path) == real_path
+					and vim.filetype.match({ buf = buf }) == "bigfile"
+				then
+					return "bigfile"
+				end
+			end,
+			{ priority = 1 },
+		},
+	},
+})
+
 require("snacks").setup({
 	bigfile = { enabled = true },
 	indent = { enabled = true },

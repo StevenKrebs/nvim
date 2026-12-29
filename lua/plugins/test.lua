@@ -38,6 +38,23 @@ end
 local function get_neotest()
 	if not neotest then
 		local plugin = require("neotest")
+		local vitest = require("neotest-vitest")({
+			filter_dir = function(name)
+				return not vim.tbl_contains({ ".git", ".next", "dist", "node_modules" }, name)
+			end,
+		})
+		local is_vitest_test_file = vitest.is_test_file
+		vitest.is_test_file = function(path)
+			local ok, result = pcall(is_vitest_test_file, path)
+			if not ok then
+				vim.schedule(function()
+					vim.notify_once("Vitest discovery skipped: " .. tostring(result), vim.log.levels.WARN)
+				end)
+				return false
+			end
+			return result
+		end
+
 		plugin.setup({
 			adapters = {
 				require("neotest-python")({
@@ -50,11 +67,7 @@ local function get_neotest()
 				require("neotest-jest")({
 					cwd = js_root,
 				}),
-				require("neotest-vitest")({
-					filter_dir = function(name)
-						return not vim.tbl_contains({ ".git", ".next", "dist", "node_modules" }, name)
-					end,
-				}),
+				vitest,
 			},
 		})
 		neotest = plugin
