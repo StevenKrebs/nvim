@@ -5,6 +5,7 @@ local function project_picker_cwd(opts)
 end
 
 require("snacks").setup({
+	bigfile = { enabled = true },
 	indent = { enabled = true },
 	notifier = {
 		enabled = true,

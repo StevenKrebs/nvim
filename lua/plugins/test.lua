@@ -5,7 +5,7 @@ local neotest
 local function project_root(path, markers)
 	local start = path and path ~= "" and vim.fs.dirname(path) or vim.fn.getcwd()
 	local match = vim.fs.find(markers, { path = start, upward = true })[1]
-	return match and vim.fs.dirname(match) or vim.fn.getcwd()
+	return match and vim.fs.dirname(match) or start
 end
 
 local function js_root(path)
