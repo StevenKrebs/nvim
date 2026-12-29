@@ -1,5 +1,9 @@
 -- Snacks powers the dashboard, picker, notifier, and several utility actions
 -- used across the rest of the UI modules.
+local function project_picker_cwd(opts)
+	opts.cwd = opts.cwd or Snacks.git.get_root() or Snacks.git.get_root(vim.fn.getcwd())
+end
+
 require("snacks").setup({
 	indent = { enabled = true },
 	notifier = {
@@ -140,8 +144,12 @@ require("snacks").setup({
 				},
 			},
 			files = {
+				config = project_picker_cwd,
 				hidden = true,
 				ignored = false,
+			},
+			grep = {
+				config = project_picker_cwd,
 			},
 		},
 	},

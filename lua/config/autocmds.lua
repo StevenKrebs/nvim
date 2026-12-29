@@ -1,16 +1,6 @@
 -- Core autocmds
 -- These toggle small pieces of editor state that should always exist.
 
-vim.api.nvim_create_autocmd("VimEnter", {
-	once = true,
-	callback = function()
-		local root = Snacks.git.get_root()
-		if root then
-			vim.fn.chdir(root)
-		end
-	end,
-})
-
 vim.api.nvim_create_autocmd({ "InsertEnter", "InsertLeave" }, {
 	callback = function(args)
 		-- Closing a picker can fire InsertLeave in the window it returns to.
