@@ -134,13 +134,7 @@ vim.api.nvim_create_user_command("LspStart", function()
 end, { desc = "Start LSP client(s) for current buffer" })
 
 vim.api.nvim_create_user_command("LspRestart", function(opts)
-	local name = opts.args ~= "" and opts.args or nil
-	for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0, name = name })) do
-		client:stop()
-	end
-	vim.defer_fn(function()
-		vim.api.nvim_exec_autocmds("FileType", { buffer = 0 })
-	end, 500)
+	vim.cmd.lsp({ args = vim.list_extend({ "restart" }, opts.fargs) })
 end, { nargs = "?", complete = lsp_complete, desc = "Restart LSP client(s)" })
 
 -- Server definitions live in `lsp/<name>.lua`; this module only defines shared
@@ -170,10 +164,12 @@ vim.lsp.enable({
 	"dockerls",
 	"sqls",
 	"clangd",
-	"jdtls",
 	"ruby_lsp",
 	"perlls",
 })
+if vim.fn.executable("jdtls") == 1 then
+	vim.lsp.enable("jdtls")
+end
 
 -- Buffer-local LSP UX
 -- Attach keymaps only after a client is present so we can safely call LSP APIs
@@ -247,13 +243,6 @@ vim.diagnostic.config({
 -- Parser installation stays close to the textobject config so language support
 -- is managed in one place.
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-	pattern = "*.nix",
-	callback = function()
-		vim.lsp.buf.format({ async = false })
-	end,
-})
-
 require("conform").setup({
 	formatters_by_ft = {
 		nix = { "nixfmt" },
@@ -289,7 +278,7 @@ end, { desc = "Trigger manual format" })
 
 require("lint").linters_by_ft = {
 	python = { "ruff" },
-	sh = { "shellcheck" },
+	sh = vim.fn.executable("shell-lsp") == 0 and { "shellcheck" } or nil,
 	nix = { "statix" },
 	ruby = { "rubocop" },
 	perl = { "perlcritic" },

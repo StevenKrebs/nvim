@@ -1,43 +1,10 @@
 local dap = require("dap")
 local dapui = require("dapui")
 local map = vim.keymap.set
-
-local function executable(path)
-	return path ~= nil and path ~= "" and vim.fn.executable(path) == 1
-end
-
-local function unique_paths(paths)
-	local seen = {}
-	local result = {}
-
-	for _, path in ipairs(paths) do
-		if executable(path) and not seen[path] then
-			seen[path] = true
-			table.insert(result, path)
-		end
-	end
-
-	return result
-end
+local python = require("config.python")
 
 local function project_python()
-	local cwd = vim.fn.getcwd()
-	local current_file = vim.api.nvim_buf_get_name(0)
-	local file_dir = current_file ~= "" and vim.fs.dirname(current_file) or nil
-
-	for _, path in ipairs(unique_paths({
-		vim.env.VIRTUAL_ENV and vim.fs.joinpath(vim.env.VIRTUAL_ENV, "bin", "python") or nil,
-		file_dir and vim.fs.joinpath(file_dir, ".venv", "bin", "python") or nil,
-		file_dir and vim.fs.joinpath(file_dir, "venv", "bin", "python") or nil,
-		vim.fs.joinpath(cwd, ".venv", "bin", "python"),
-		vim.fs.joinpath(cwd, "venv", "bin", "python"),
-		vim.fn.exepath("python3"),
-		vim.fn.exepath("python"),
-	})) do
-		return path
-	end
-
-	return "python3"
+	return python.resolve(vim.api.nvim_buf_get_name(0))
 end
 
 local function has_debugpy(python)
@@ -65,15 +32,11 @@ dap.adapters["pwa-chrome"] = {
 }
 
 dap.adapters.python = function(callback)
-	for _, python in ipairs(unique_paths({
-		project_python(),
-		vim.fn.exepath("python3"),
-		vim.fn.exepath("python"),
-	})) do
-		if has_debugpy(python) then
+	for _, interpreter in ipairs(python.candidates(vim.api.nvim_buf_get_name(0))) do
+		if has_debugpy(interpreter) then
 			callback({
 				type = "executable",
-				command = python,
+				command = interpreter,
 				args = { "-m", "debugpy.adapter" },
 			})
 			return

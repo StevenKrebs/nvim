@@ -31,7 +31,7 @@ LSP servers must be installed manually (e.g. via Nix). Formatters and linters ar
 | Nix               | `nixfmt`       | `statix`     | `nixd`                                                                   |
 | Python            | `ruff`         | `ruff`       | `basedpyright`                                                           |
 | Lua               | `stylua`       | —            | `lua-language-server`                                                    |
-| Shell             | `shfmt`        | `shellcheck` | `shell-lsp` (Bash, Zsh, POSIX sh, Dash, Ksh)                               |
+| Shell             | `shfmt`        | `shell-lsp` (or `shellcheck` if unavailable) | `shell-lsp` (Bash, Zsh, POSIX sh, Dash, Ksh)       |
 | Rust              | —              | —            | `rust-analyzer`                                                          |
 | Go                | —              | —            | `gopls`                                                                  |
 | JS/TS             | `prettier`     | —            | `typescript-language-server`                                             |
@@ -47,13 +47,19 @@ LSP servers must be installed manually (e.g. via Nix). Formatters and linters ar
 | Zig               | `zig fmt`      | —            | `zls`                                                                    |
 | Dockerfile        | —              | —            | `dockerfile-language-server`                                             |
 
+Dotfiles users can launch Neovim with the JDK and `jdtls` from a Java project directory:
+
+```bash
+nix develop ~/.dotfiles/.config/nix#java -c nvim .
+```
+
 Shell LSP is installed from a tagged release of
 [`stubbedev/shell-lsp`](https://github.com/stubbedev/shell-lsp). `nixupdate` and
 `nixupgrade` advance the pin to the latest published release.
 It attaches only to shell buffers; existing Nix and Dockerfile servers stay in use.
 `shfmt` remains the formatter for `sh` buffers; other shell buffers use LSP
-formatting through Conform's fallback. Shell LSP also provides diagnostics, which
-can overlap with the existing `shellcheck` linter for `sh` buffers.
+formatting through Conform's fallback. Shell LSP provides editor diagnostics;
+Neovim runs ShellCheck on `sh` buffers only when `shell-lsp` is unavailable.
 
 ### DAP
 
@@ -80,7 +86,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 ## Features
 
 - **Built-in plugin manager** — `vim.pack` with a lockfile (`nvim-pack-lock.json`) for reproducible installs
-- **Plugin update watcher** — vahti.nvim checks for available updates on every startup without applying them automatically
+- **Plugin update watcher** — vahti.nvim checks for available updates at most once a day without applying them automatically
 - **Native LSP** — Neovim's built-in LSP APIs with per-server configs in `lsp/`, inlay hints, and breadcrumbs
 - **blink.cmp** — ghost text completion with Tab cycling, doc popups, muted Kanagawa theme
 - **Terminal-first workflow** — external tools stay in terminal splits instead of editor-specific plugins
@@ -235,9 +241,9 @@ the shared `colorcolumn`/`textwidth` setting. The default remains off;
 
 ### Dashboard
 
-The Snacks dashboard is the startup screen. It shows a custom header, grouped actions, recent files, detected projects, and the current Neovim version in the footer.
+The Snacks dashboard is the startup screen. Closing the last file returns to the dashboard when Neovim lands in an empty buffer, without restarting the editor or stopping terminal jobs. The dashboard shows grouped actions, recent files, detected projects, and the current Neovim version.
 
-Vahti checks plugin remotes five seconds after every startup. It never updates plugins automatically. Use `:VahtiCheck` to check immediately, then `:PackUpdate` or `:lua vim.pack.update()` to review and apply available updates. In the dashboard, `u` checks for updates and `U` opens the update review. If the startup check is still running, a follow-up check reports that it is already in progress.
+Vahti checks plugin remotes five seconds after startup if it hasn't checked in the last 24 hours. It never updates plugins automatically. Use `:VahtiCheck` to check immediately, then `:PackUpdate` or `:lua vim.pack.update()` to review and apply available updates. In the dashboard, `u` checks for updates and `U` opens the update review. If the startup check is still running, a follow-up check reports that it is already in progress.
 
 | Key | Action                |
 | --- | --------------------- |

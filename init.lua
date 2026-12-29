@@ -76,7 +76,6 @@ vim.pack.add({
 
 require("vahti").setup({
 	startup_delay = 5000,
-	check_interval = 0,
 })
 
 vim.api.nvim_create_user_command("VahtiCheck", function()
@@ -118,38 +117,6 @@ end
 require("mini.pairs").setup()
 require("mini.surround").setup()
 require("mini.ai").setup()
-
-local helpers = {}
-
--- Buffer state helpers
--- These keep the restart-on-last-buffer logic readable in `config.autocmds`.
-function helpers.is_real_file_buffer(buf, exclude_buf)
-	return vim.api.nvim_buf_is_valid(buf)
-		and vim.bo[buf].buflisted
-		and buf ~= exclude_buf
-		and vim.bo[buf].buftype == ""
-		and vim.api.nvim_buf_get_name(buf) ~= ""
-end
-
--- Return whether any listed, named file buffers remain after excluding one.
-function helpers.has_real_file_buffers(exclude_buf)
-	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-		if helpers.is_real_file_buffer(buf, exclude_buf) then
-			return true
-		end
-	end
-	return false
-end
-
--- Detect the empty placeholder buffer Neovim lands on after the final file closes.
-function helpers.is_synthetic_empty_buffer(buf)
-	return vim.api.nvim_buf_get_name(buf) == ""
-		and vim.bo[buf].buflisted
-		and vim.bo[buf].buftype == ""
-		and vim.bo[buf].filetype == ""
-end
-
-package.loaded["config.helpers"] = helpers
 
 require("config.options")
 require("config.keymaps")

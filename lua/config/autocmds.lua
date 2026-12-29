@@ -1,5 +1,3 @@
-local helpers = require("config.helpers")
-
 -- Core autocmds
 -- These toggle small pieces of editor state that should always exist.
 
@@ -35,39 +33,68 @@ vim.api.nvim_create_autocmd("TermOpen", {
 })
 
 -- Buffer lifecycle
--- Restart Neovim when the final real file buffer is closed, but only after the
--- editor has settled on the synthetic empty buffer state.
+-- Return to the dashboard once the final file closes without ending terminal jobs.
 
-local restart_on_last_buffer_group = vim.api.nvim_create_augroup("restart_on_last_buffer", { clear = true })
-local pending_restart_after_last_buffer_delete = false
+local dashboard_on_last_buffer = vim.api.nvim_create_augroup("dashboard_on_last_buffer", { clear = true })
+local pending_dashboard = false
+
+local function is_file_buffer(buf)
+	return vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) ~= ""
+end
+
+local function has_listed_file(exclude)
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if buf ~= exclude and vim.bo[buf].buflisted and is_file_buffer(buf) then
+			return true
+		end
+	end
+	return false
+end
+
+local function is_empty_placeholder(buf)
+	return vim.api.nvim_buf_get_name(buf) == ""
+		and vim.bo[buf].buflisted
+		and vim.bo[buf].buftype == ""
+		and vim.bo[buf].filetype == ""
+		and not vim.bo[buf].modified
+		and vim.api.nvim_buf_line_count(buf) == 1
+		and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+end
 
 vim.api.nvim_create_autocmd("BufDelete", {
-	group = restart_on_last_buffer_group,
+	group = dashboard_on_last_buffer,
 	callback = function(args)
-		pending_restart_after_last_buffer_delete = not helpers.has_real_file_buffers(args.buf)
+		if is_file_buffer(args.buf) then
+			pending_dashboard = not has_listed_file(args.buf)
+		end
 	end,
 })
 
 vim.api.nvim_create_autocmd("SafeState", {
-	group = restart_on_last_buffer_group,
+	group = dashboard_on_last_buffer,
 	callback = function()
-		if not pending_restart_after_last_buffer_delete then
+		if not pending_dashboard then
+			return
+		end
+
+		if has_listed_file() then
+			pending_dashboard = false
 			return
 		end
 
 		local current_buf = vim.api.nvim_get_current_buf()
-		if helpers.has_real_file_buffers() or not helpers.is_synthetic_empty_buffer(current_buf) then
+		if not is_empty_placeholder(current_buf) then
 			return
 		end
-		pending_restart_after_last_buffer_delete = false
-		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-			if vim.bo[buf].filetype == "sidekick_terminal" and vim.fn.jobwait({ vim.bo[buf].channel }, 0)[1] == -1 then
+
+		pending_dashboard = false
+		for _, win in ipairs(vim.api.nvim_list_wins()) do
+			if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "snacks_dashboard" then
 				return
 			end
 		end
 
-		-- Closing the last file should start fresh even when :restart restores sessions.
-		vim.cmd(vim.fn.has("nvim-0.13") == 1 and "restart!" or "restart")
+		Snacks.dashboard.open({ buf = current_buf, win = 0 })
 	end,
 })
 
