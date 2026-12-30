@@ -83,6 +83,37 @@ end, { desc = "Git log" })
 map("n", "<leader>gs", function()
 	Snacks.picker.git_status({ cwd = Snacks.git.get_root() })
 end, { desc = "Review changed files" })
+map("n", "<leader>gr", function()
+	local root = Snacks.git.get_root()
+	if not root then
+		vim.notify("Branch review needs a Git repository", vim.log.levels.WARN)
+		return
+	end
+	local upstream = vim.system({ "git", "rev-parse", "--verify", "@{upstream}^{commit}" }, {
+		cwd = root,
+		text = true,
+	}):wait()
+	if upstream.code ~= 0 then
+		vim.notify("The current branch has no available upstream", vim.log.levels.WARN)
+		return
+	end
+	local base = vim.trim(upstream.stdout)
+	Snacks.picker.pick({
+		title = "Branch review · upstream → HEAD",
+		cwd = root,
+		confirm = "focus_preview",
+		multi = {
+			{ source = "git_log", cmd_args = { "--abbrev=12", base .. "..HEAD", "--" } },
+			{
+				source = "git_diff",
+				cmd_args = { "--no-textconv", base .. "...HEAD", "--" },
+				staged = false,
+				group = true,
+				win = { input = { keys = { ["<Tab>"] = false, ["<c-r>"] = false } } },
+			},
+		},
+	})
+end, { desc = "Review branch against upstream" })
 map("n", "<leader>gt", "<cmd>DiffTool<cr>", { desc = "Diff tool" })
 map("n", "<leader>gw", "<cmd>Gwrite<cr>", { desc = "Git write (stage)" })
 map("n", "<leader>gD", "<cmd>Gvdiffsplit<cr>", { desc = "Git diff split" })

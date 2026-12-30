@@ -184,6 +184,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 | `<leader>gc` / `<leader>gd` | Fugitive commit / diff   |
 | `<leader>gD`                | Git diff split           |
 | `<leader>gs`                | Review changed files     |
+| `<leader>gr`                | Review branch commits and file diffs against upstream |
 | `<leader>gt`                | Diff tool                |
 | `<leader>gw`                | Git write (stage)        |
 
