@@ -35,6 +35,7 @@ vim.pack.add({
 
 	-- UI (`plugins.ui`)
 	"https://github.com/lewis6991/gitsigns.nvim",
+	"https://github.com/CoreyKaylor/diffbandit.nvim",
 	"https://github.com/numToStr/Comment.nvim",
 	"https://github.com/folke/persistence.nvim",
 	"https://github.com/rebelot/kanagawa.nvim",
@@ -46,7 +47,6 @@ vim.pack.add({
 	"https://github.com/folke/which-key.nvim",
 	"https://github.com/folke/todo-comments.nvim",
 	"https://github.com/folke/trouble.nvim",
-	"https://github.com/tpope/vim-fugitive",
 
 	-- LSP / completion / syntax (`plugins.lsp`)
 	{ src = "https://github.com/Saghen/blink.lib", version = "main" },
@@ -73,6 +73,8 @@ vim.pack.add({
 	"https://github.com/rouge8/neotest-rust",
 	"https://github.com/marilari88/neotest-vitest",
 })
+
+require("diffbandit").setup({ git = { default_mode = "unstaged" } })
 
 require("vahti").setup({
 	startup_delay = 5000,

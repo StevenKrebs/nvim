@@ -92,7 +92,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 - **Terminal-first workflow** — external tools stay in terminal splits instead of editor-specific plugins
 - **Auto-format on save** — via conform.nvim, per filetype
 - **Tree-sitter** — syntax highlighting and text objects for the configured languages
-- **Git** — gitsigns, fugitive, lazygit, and Snacks git pickers
+- **Git** — DiffBandit for current-file diffs, Gitsigns for hunk staging, Lazygit for repository operations, and Snacks Git pickers
 - **DAP** — JS/TS debugging with source maps and Python debugging (`<leader>d`)
 - **Tests** — neotest with adapters for Python, Rust, Jest, and Vitest (`<leader>t`)
 - **Session persistence** — auto-save/restore via persistence.nvim
@@ -115,7 +115,7 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 | `nvim-treesitter-textobjects` | Treesitter text objects and parameter swapping                              |
 | `gitsigns.nvim`               | Inline git hunks and hunk actions                                           |
 | `Comment.nvim`                | Comment toggling                                                            |
-| `vim-fugitive`                | Git commands and diff workflow                                              |
+| `diffbandit.nvim`             | Editable side-by-side Git diff for the current file                          |
 | `persistence.nvim`            | Session save and restore                                                    |
 | `nvim-dap`                    | Core debug adapter protocol support                                         |
 | `autodap.nvim`                | Project-aware debug configurations for Node, Python, and C/C++              |
@@ -181,12 +181,10 @@ Plugins are fetched automatically via `vim.pack` on first launch. Treesitter par
 | `<leader>gl` / `<leader>gL` | Git log (root / cwd)     |
 | `<leader>gb` / `<leader>gf` | Git blame / file history |
 | `<leader>gB` / `<leader>gY` | Browse (open / copy URL) |
-| `<leader>gc` / `<leader>gd` | Fugitive commit / diff   |
-| `<leader>gD`                | Git diff split           |
+| `<leader>gD`                | DiffBandit diff for unstaged changes in the current file |
 | `<leader>gs`                | Review changed files     |
 | `<leader>gr`                | Review branch commits and file diffs against upstream |
 | `<leader>gt`                | Diff tool                |
-| `<leader>gw`                | Git write (stage)        |
 
 Git hunk shortcuts:
 
